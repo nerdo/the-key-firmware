@@ -5,7 +5,6 @@
 #include <cstdio>
 #include <string>
 
-#include "gtest/gtest-spi.h"
 #include "keyboard_report_util.hpp"
 #include "test_common.hpp"
 
@@ -21,7 +20,7 @@ class Skeleton : public TestFixture {};
 
 namespace {
 
-// The journey the test drove, kept where the expected-to-fail check can read it.
+// The journey the test drove.
 std::string journey;
 
 std::string colour(int led) {
@@ -90,13 +89,8 @@ TEST_F(Skeleton, StartingWithEveryLedOffHoldingKeys1To3SendsTheirKeystrokesAndLi
     // RAlt is HID modifier bit 0x40; M is usage 0x10; Comma is usage 0x36;
     // Globe is consumer usage 0x029D (Apple Accessory Design Guidelines,
     // table 13-3, "AC Keyboard Layout Select").
-    //
-    // Expected to fail until the whole firmware is built: the check below
-    // passes only while the assertion fails, and reports the moment the
-    // skeleton walks. Remove the wrapper then.
-    EXPECT_NONFATAL_FAILURE(EXPECT_EQ(journey,
-                                      "power-on: key1=000000 key2=000000 key3=000000 under=000000,000000\n"
-                                      "held: extra=029D mods=40 keys=10,36,00 key1=FF0000 key2=00FF00 key3=0000FF under=FFFFFF,FFFFFF\n"
-                                      "released: extra=0000 mods=00 keys=00,00,00 key1=000000 key2=000000 key3=000000 under=000000,000000\n"),
-                            "journey");
+    EXPECT_EQ(journey,
+              "power-on: key1=000000 key2=000000 key3=000000 under=000000,000000\n"
+              "held: extra=029D mods=40 keys=10,36,00 key1=FF0000 key2=00FF00 key3=0000FF under=FFFFFF,FFFFFF\n"
+              "released: extra=0000 mods=00 keys=00,00,00 key1=000000 key2=000000 key3=000000 under=000000,000000\n");
 }

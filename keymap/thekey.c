@@ -10,6 +10,7 @@ static glow_t glow;
 void keyboard_post_init_user(void) {
     glow_init(&glow);
     leds_init();
+    leds_show(glow_frame(&glow, timer_read32()));
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -18,6 +19,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         glow_press(&glow, key, timer_read32());
     } else {
         glow_release(&glow, key, timer_read32());
+    }
+    if (keycode == THEKEY_GLOBE) {
+        // Globe has no QMK keycode, so send its consumer usage directly.
+        host_consumer_send(record->event.pressed ? AC_NEXT_KEYBOARD_LAYOUT_SELECT : 0);
+        return false;
     }
     return true;
 }

@@ -93,15 +93,15 @@ need without having to have the formal documentation").
   16. [done] impl: the underglow shows the sum of the held keys' colours
   17. [done] Re-walk the skeleton
 - Keys and power-on [depends-on: Light engine | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/thekey.*, tests/test_thekey.cpp]
-  1. test: at power-on every LED shows off
-  2. impl: at power-on every LED shows off
-  3. test: holding key 1 holds Globe until it is released
-  4. impl: holding key 1 holds Globe until it is released
-  5. test: holding key 2 holds Right Option + M until it is released
-  6. impl: holding key 2 holds Right Option + M until it is released
-  7. test: holding key 3 holds Right Option + Comma until it is released
-  8. impl: holding key 3 holds Right Option + Comma until it is released
-  9. Re-walk the skeleton; remove its expected-to-fail wrapper when it passes
+  1. [done] test: at power-on every LED shows off
+  2. [done] impl: at power-on every LED shows off
+  3. [done] test: holding key 1 holds Globe until it is released
+  4. [done] impl: holding key 1 holds Globe until it is released
+  5. [done] test: holding key 2 holds Right Option + M until it is released
+  6. [done] impl: holding key 2 holds Right Option + M until it is released
+  7. [done] test: holding key 3 holds Right Option + Comma until it is released
+  8. [done] impl: holding key 3 holds Right Option + Comma until it is released
+  9. [done] Re-walk the skeleton; remove its expected-to-fail wrapper when it passes
 - LED placement [depends-on: Keys and power-on | parallel-safe: no, needs the board | agent-suitable: no | shared-artifacts: keymap/leds.h]
 
 ## Definition of Done

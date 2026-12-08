@@ -31,3 +31,7 @@ void ws2812_flush(void) {
 fake_ws2812_colour_t fake_ws2812_shown(int index) {
     return flushed ? shown[index] : never_flushed;
 }
+
+void fake_ws2812_reset(void) {
+    flushed = false;
+}

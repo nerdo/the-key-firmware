@@ -12,7 +12,7 @@ enum thekey_keycodes {
     THEKEY_GLOBE = SAFE_RANGE,
 };
 
-// Stubs: the real keystrokes are built test first.
+// What each key sends, left to right; key 1 is furthest from the USB cable.
 #define THEKEY_KEY1 THEKEY_GLOBE
-#define THEKEY_KEY2 KC_NO
-#define THEKEY_KEY3 KC_NO
+#define THEKEY_KEY2 RALT(KC_M)
+#define THEKEY_KEY3 RALT(KC_COMM)

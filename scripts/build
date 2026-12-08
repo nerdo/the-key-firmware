@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Builds The Key's firmware into firmware/thekey.hex.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+qmk_home="$(qmk config -ro user.qmk_home | sed -e "s/^[^=]*=//" -e "s/ (.*)$//")"
+
+rsync -a --delete "$repo/keymap/" "$qmk_home/keyboards/drop/thekey/v2/keymaps/dannel/"
+qmk compile -kb drop/thekey/v2 -km dannel
+mkdir -p "$repo/firmware"
+cp "$qmk_home/drop_thekey_v2_dannel.hex" "$repo/firmware/thekey.hex"
+echo "built: firmware/thekey.hex"
