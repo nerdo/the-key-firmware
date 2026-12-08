@@ -1,0 +1,6 @@
+The files in this folder are built from QMK (https://github.com/qmk/qmk_firmware)
+or copied from it, and are licensed under the GNU General Public License,
+version 2 or later, like QMK itself. Their source is QMK at commit
+261e936c14c7b732a2fd6c9bd2a5ac4f405a987f, keyboards/drop/thekey.
+
+The MIT license in the repository root does not cover this folder.

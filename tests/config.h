@@ -1,5 +1,5 @@
 // Copyright 2026 Dannel Albert
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 #pragma once
 
 #include "test_common.h"

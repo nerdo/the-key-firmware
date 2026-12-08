@@ -1,5 +1,5 @@
 // Copyright 2026 Dannel Albert
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 #include "glow.h"
 
 // Each key's own colour at full brightness: red, green, blue.

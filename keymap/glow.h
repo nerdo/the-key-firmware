@@ -1,5 +1,5 @@
 // Copyright 2026 Dannel Albert
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 //
 // The light engine: which keys are held, and since when, in; the colour of
 // each light at a given time out. It reads no clock and touches no hardware.

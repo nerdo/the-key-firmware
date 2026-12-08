@@ -1,5 +1,5 @@
 // Copyright 2026 Dannel Albert
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 //
 // Diagnostic firmware: lights each position on the LED data line in its own
 // colour and keeps it there, so a person can say where each position sits.

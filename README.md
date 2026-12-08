@@ -1,0 +1,61 @@
+# The Key: custom firmware
+
+Custom [QMK](https://qmk.fm) firmware for the Stack Overflow
+[The Key](https://stackoverflow.blog/2021/04/01/the-key-copy-paste/) V2, a
+three-key macropad made with Drop. It turns The Key into three audio-control
+keys that light up while held.
+
+| Key | Sends | Its own LED |
+|---|---|---|
+| Key 1 (furthest from the USB cable) | Globe (consumer usage `0x29D`) | Red |
+| Key 2 | Right Option + M | Green |
+| Key 3 (nearest the cable) | Right Option + Comma | Blue |
+
+- The keys act like normal keys: pressing one presses its key or combination, and releasing it releases them.
+- The two large LEDs at the ends (the underglow) show the sum of the held keys' colours. Hold all three and they turn white.
+- Every LED is off at power-on.
+- Lights fade like the Aurora Corne's glow: a 48 ms smoothstep rise, a hold at full while the key is down, and a 1000 ms fade after release. Brightness is the level squared.
+
+## Why QMK and not RMK
+
+The Key runs on an ATmega32U4, an 8-bit AVR chip. [RMK](https://github.com/rmk-rs/rmk) supports ARM, RISC-V and ESP32 chips only, so this firmware is QMK in C.
+
+## Requirements
+
+- QMK CLI, AVR toolchain and `dfu-programmer`. On Arch Linux:
+  `sudo pacman -S qmk dfu-programmer avr-gcc avr-libc avr-binutils`
+- A QMK checkout set as `user.qmk_home` (for example with `qmk setup`).
+  This firmware was built against QMK commit `261e936c`.
+- `rsync`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `scripts/test` | Copies the keymap and tests into the QMK checkout, runs the tests in QMK's test harness, then checks the include rules between the firmware's parts |
+| `scripts/build` | Builds `firmware/thekey.hex` |
+| `scripts/flash` | Flashes `firmware/thekey.hex`, or the `.hex` file given |
+
+## Flashing
+
+1. Put The Key in its bootloader: unplug it, then hold key 1 (or press the S1 button on the board) while plugging it back in. The LEDs stay off.
+2. Run `scripts/build`, then `scripts/flash`.
+
+To restore stock behaviour (Ctrl, C, V), run `scripts/flash backup/drop_thekey_v2_default.hex`. The bootloader blocks reading the chip, so the board's original firmware could not be copied. `backup/` holds QMK's stock build instead → [backup/README.md](backup/README.md).
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `keymap/glow.c` | The light engine: held keys and the time in, LED colours out. Plain C, no QMK or hardware |
+| `keymap/thekey.c` | The QMK hooks: sends Globe, feeds key presses to the engine and frames to the LEDs |
+| `keymap/leds.c` | Writes a frame to the five WS2812 LEDs, in their order on the data line |
+| `keymap/keymap.c` | The three keys' layout |
+| `tests/` | Tests run in QMK's googletest harness, with a fake LED driver |
+| `tools/led-probe/` | Diagnostic firmware that lights each LED position in its own colour |
+| `docs/plan.md` | The build plan and the decisions behind it |
+
+## License
+
+MIT → [LICENSE](LICENSE). The files in `backup/` are built from or copied from
+QMK and stay under the GPL, version 2 or later → [backup/LICENSE](backup/LICENSE).

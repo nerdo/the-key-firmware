@@ -1,5 +1,5 @@
 // Copyright 2026 Dannel Albert
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 //
 // The Key's custom firmware: what each key sends, and the QMK hooks that feed
 // key presses to the light engine and its frames to the LEDs.
