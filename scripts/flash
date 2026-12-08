@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Flashes firmware/thekey.hex (or the file given) to The Key. Put the board in
+# its bootloader first: press S1, or hold key 1, while plugging it in.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+hex="${1:-$repo/firmware/thekey.hex}"
+
+dfu-programmer atmega32u4 erase --force
+dfu-programmer atmega32u4 flash "$hex"
+dfu-programmer atmega32u4 reset
