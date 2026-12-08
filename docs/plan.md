@@ -85,14 +85,23 @@ need without having to have the formal documentation").
   8. [done] impl: halfway through the fade-out from full, a key's light is at level 0x80
   9. [done] test: a key released mid-fade-in fades out from the level it reached
   10. [done] impl: a key released mid-fade-in fades out from the level it reached
-  11. test: a key pressed again mid-fade-out rises from the level it had
-  12. impl: a key pressed again mid-fade-out rises from the level it had
-  13. test: a key held for 5 hours still shows full brightness
-  14. impl: a key held for 5 hours still shows full brightness
-  15. test: the underglow shows the sum of the held keys' colours
-  16. impl: the underglow shows the sum of the held keys' colours
-  17. Re-walk the skeleton
+  11. [done] test: a key pressed again mid-fade-out rises from the level it had
+  12. [done] impl: a key pressed again mid-fade-out rises from the level it had
+  13. [done] test: a key held for 5 hours still shows full brightness
+  14. [done] impl: a key held for 5 hours still shows full brightness
+  15. [done] test: the underglow shows the sum of the held keys' colours
+  16. [done] impl: the underglow shows the sum of the held keys' colours
+  17. [done] Re-walk the skeleton
 - Keys and power-on [depends-on: Light engine | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/thekey.*, tests/test_thekey.cpp]
+  1. test: at power-on every LED shows off
+  2. impl: at power-on every LED shows off
+  3. test: holding key 1 holds Globe until it is released
+  4. impl: holding key 1 holds Globe until it is released
+  5. test: holding key 2 holds Right Option + M until it is released
+  6. impl: holding key 2 holds Right Option + M until it is released
+  7. test: holding key 3 holds Right Option + Comma until it is released
+  8. impl: holding key 3 holds Right Option + Comma until it is released
+  9. Re-walk the skeleton; remove its expected-to-fail wrapper when it passes
 - LED placement [depends-on: Keys and power-on | parallel-safe: no, needs the board | agent-suitable: no | shared-artifacts: keymap/leds.h]
 
 ## Definition of Done
