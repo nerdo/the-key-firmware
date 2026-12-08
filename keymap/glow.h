@@ -5,6 +5,7 @@
 // each light at a given time out. It reads no clock and touches no hardware.
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define GLOW_KEY_COUNT 3
@@ -21,8 +22,20 @@ typedef struct {
     glow_colour_t underglow;
 } glow_frame_t;
 
+// How long a light takes to rise from off to full brightness.
+#define GLOW_RISE_MS 150
+// How long a light takes to fall from full brightness to off.
+#define GLOW_FALL_MS 500
+
+// One key's light: whether its key is held, and where its fade started.
 typedef struct {
-    uint8_t unused;
+    bool     held;
+    uint32_t start_ms;
+    uint8_t  start_level;
+} glow_key_t;
+
+typedef struct {
+    glow_key_t key[GLOW_KEY_COUNT];
 } glow_t;
 
 void         glow_init(glow_t *glow);

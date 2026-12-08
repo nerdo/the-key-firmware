@@ -70,10 +70,35 @@ need without having to have the formal documentation").
   Globe, Right Option + M and Right Option + Comma, fades each key's own LED
   up to red, green and blue and the two underglow LEDs up to white; releasing
   all three releases every key and fades every LED back to off."
-- Remaining phases are ranked once the skeleton's walk names no stub.
+- Re-walk after the crossing [depends-on: Walking skeleton | parallel-safe: no, it is the skeleton | agent-suitable: no | shared-artifacts: none]
+  1. [done] Walk names no stub; journey still fails on the sentence
+- Light engine [depends-on: Walking skeleton | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/glow.*, tests/test_glow.cpp]
+  Fade rule: a held key's level rises 255 per 150 ms; a released key's level
+  falls 255 per 500 ms from wherever it is; integer division rounds down.
+  1. [done] test: with no key pressed, every light is off
+  2. [done] impl: with no key pressed, every light is off
+  3. [done] test: a key held past its fade-in shows its own colour at full brightness
+  4. [done] impl: a key held past its fade-in shows its own colour at full brightness
+  5. [done] test: halfway through the fade-in a key's light is at level 0x7F
+  6. [done] impl: halfway through the fade-in a key's light is at level 0x7F
+  7. [done] test: halfway through the fade-out from full, a key's light is at level 0x80
+  8. [done] impl: halfway through the fade-out from full, a key's light is at level 0x80
+  9. [done] test: a key released mid-fade-in fades out from the level it reached
+  10. [done] impl: a key released mid-fade-in fades out from the level it reached
+  11. test: a key pressed again mid-fade-out rises from the level it had
+  12. impl: a key pressed again mid-fade-out rises from the level it had
+  13. test: a key held for 5 hours still shows full brightness
+  14. impl: a key held for 5 hours still shows full brightness
+  15. test: the underglow shows the sum of the held keys' colours
+  16. impl: the underglow shows the sum of the held keys' colours
+  17. Re-walk the skeleton
+- Keys and power-on [depends-on: Light engine | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/thekey.*, tests/test_thekey.cpp]
+- LED placement [depends-on: Keys and power-on | parallel-safe: no, needs the board | agent-suitable: no | shared-artifacts: keymap/leds.h]
 
 ## Definition of Done
 
 - Full test run passes
 - Security scan output in the session
 - Firmware flashed (after confirmation) and each key checked on the real board
+- No expected-to-fail marker left in the suite
+- Firmware build passes (`qmk compile`)
