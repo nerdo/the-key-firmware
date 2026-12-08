@@ -106,11 +106,12 @@ need without having to have the formal documentation").
   8. [done] impl: holding key 3 holds Right Option + Comma until it is released
   9. [done] Re-walk the skeleton; remove its expected-to-fail wrapper when it passes
 - LED placement [depends-on: Keys and power-on | parallel-safe: no, needs the board | agent-suitable: no | shared-artifacts: keymap/leds.h]
+  1. [done] Probe the LED positions (tools/led-probe) and set them in keymap/leds.h
 
 ## Definition of Done
 
-- Full test run passes
-- Security scan output in the session
-- Firmware flashed (after confirmation) and each key checked on the real board
-- No expected-to-fail marker left in the suite
-- Firmware build passes (`qmk compile`)
+- [done] Full test run passes (14 tests)
+- [done] Security scan output in the session (flawfinder, gitleaks)
+- [done] Firmware flashed and checked on the real board ("it works beautifully", 2026-12-08)
+- [done] No expected-to-fail marker left in the suite
+- [done] Firmware build passes (`qmk compile`)
