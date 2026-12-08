@@ -7,5 +7,8 @@ qmk_home="$(qmk config -ro user.qmk_home | sed -e "s/^[^=]*=//" -e "s/ (.*)$//")
 
 rsync -a --delete "$repo/keymap/" "$qmk_home/keyboards/drop/thekey/v2/keymaps/dannel/"
 rsync -a --delete "$repo/tests/" "$qmk_home/tests/thekey/"
+# Build from scratch: reused objects can hide a test build that no longer
+# compiles.
+rm -rf "$qmk_home/.build/test_obj/thekey" "$qmk_home/.build/test/thekey".*
 make -C "$qmk_home" test:thekey
 "$repo/scripts/boundaries"

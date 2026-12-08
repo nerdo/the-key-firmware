@@ -4,7 +4,7 @@
 #   leds   (LED output)    may use glow and the LED driver, not thekey or QMK
 #   thekey (QMK hooks)     may use everything
 set -euo pipefail
-keymap="$(cd "$(dirname "$0")/../keymap" && pwd)"
+keymap="$(cd "$(dirname "$0")/../keymap/src" && pwd)"
 status=0
 
 forbid() {

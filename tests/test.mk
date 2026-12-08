@@ -6,10 +6,12 @@ EXTRAKEY_ENABLE = yes
 
 THEKEY_DIR = keyboards/drop/thekey/v2/keymaps/dannel
 
-SRC += $(THEKEY_DIR)/thekey.c
-SRC += $(THEKEY_DIR)/glow.c
-SRC += $(THEKEY_DIR)/leds.c
+SRC += $(THEKEY_DIR)/src/thekey.c
+SRC += $(THEKEY_DIR)/src/glow.c
+SRC += $(THEKEY_DIR)/src/leds.c
 SRC += tests/thekey/fake_ws2812.c
 
-VPATH += $(THEKEY_DIR)
+# Only src/: the keymap folder also holds keymap.c, which would replace the
+# test harness's own keymap.c on the include path.
+VPATH += $(THEKEY_DIR)/src
 VPATH += drivers/led

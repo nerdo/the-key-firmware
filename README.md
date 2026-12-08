@@ -47,9 +47,9 @@ To restore stock behaviour (Ctrl, C, V), run `scripts/flash backup/drop_thekey_v
 
 | Path | What it holds |
 |---|---|
-| `keymap/glow.c` | The light engine: held keys and the time in, LED colours out. Plain C, no QMK or hardware |
-| `keymap/thekey.c` | The QMK hooks: sends Globe, feeds key presses to the engine and frames to the LEDs |
-| `keymap/leds.c` | Writes a frame to the five WS2812 LEDs, in their order on the data line |
+| `keymap/src/glow.c` | The light engine: held keys and the time in, LED colours out. Plain C, no QMK or hardware |
+| `keymap/src/thekey.c` | The QMK hooks: sends Globe, feeds key presses to the engine and frames to the LEDs |
+| `keymap/src/leds.c` | Writes a frame to the five WS2812 LEDs, in their order on the data line |
 | `keymap/keymap.c` | The three keys' layout |
 | `tests/` | Tests run in QMK's googletest harness, with a fake LED driver |
 | `tools/led-probe/` | Diagnostic firmware that lights each LED position in its own colour |

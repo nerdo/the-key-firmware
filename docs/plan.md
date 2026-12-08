@@ -50,10 +50,10 @@ need without having to have the formal documentation").
 
   Seams on the thread, outermost first:
   1. thekey: the firmware's QMK hooks. Key events in, LED frames out, and
-     the composition root. `keymap/thekey.c`
+     the composition root. `keymap/src/thekey.c`
   2. glow: the light engine. Held keys and the time in, five colours out.
-     `keymap/glow.c`
-  3. leds: writes a frame of five colours to the LED driver. `keymap/leds.c`
+     `keymap/src/glow.c`
+  3. leds: writes a frame of five colours to the LED driver. `keymap/src/leds.c`
 
   Tasks:
   1. [done] Write the skeleton assertion (`tests/test_skeleton.cpp`)
@@ -72,7 +72,7 @@ need without having to have the formal documentation").
   all three releases every key and fades every LED back to off."
 - Re-walk after the crossing [depends-on: Walking skeleton | parallel-safe: no, it is the skeleton | agent-suitable: no | shared-artifacts: none]
   1. [done] Walk names no stub; journey still fails on the sentence
-- Light engine [depends-on: Walking skeleton | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/glow.*, tests/test_glow.cpp]
+- Light engine [depends-on: Walking skeleton | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/src/glow.*, tests/test_glow.cpp]
   Fade rule (Dannel, 2026-12-08: "use what we have in Aurora Corne"): the
   level rises over 48 ms on a smoothstep curve, holds at full while the key
   is held, and fades over 1000 ms as (1 - t/1000)^2, starting at the release
@@ -95,7 +95,7 @@ need without having to have the formal documentation").
   15. [done] test: the underglow shows the sum of the held keys' colours
   16. [done] impl: the underglow shows the sum of the held keys' colours
   17. [done] Re-walk the skeleton
-- Keys and power-on [depends-on: Light engine | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/thekey.*, tests/test_thekey.cpp]
+- Keys and power-on [depends-on: Light engine | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/src/thekey.*, tests/test_thekey.cpp]
   1. [done] test: at power-on every LED shows off
   2. [done] impl: at power-on every LED shows off
   3. [done] test: holding key 1 holds Globe until it is released
@@ -105,8 +105,8 @@ need without having to have the formal documentation").
   7. [done] test: holding key 3 holds Right Option + Comma until it is released
   8. [done] impl: holding key 3 holds Right Option + Comma until it is released
   9. [done] Re-walk the skeleton; remove its expected-to-fail wrapper when it passes
-- LED placement [depends-on: Keys and power-on | parallel-safe: no, needs the board | agent-suitable: no | shared-artifacts: keymap/leds.h]
-  1. [done] Probe the LED positions (tools/led-probe) and set them in keymap/leds.h
+- LED placement [depends-on: Keys and power-on | parallel-safe: no, needs the board | agent-suitable: no | shared-artifacts: keymap/src/leds.h]
+  1. [done] Probe the LED positions (tools/led-probe) and set them in keymap/src/leds.h
 
 ## Definition of Done
 

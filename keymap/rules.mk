@@ -3,4 +3,4 @@
 RGBLIGHT_ENABLE = no
 WS2812_DRIVER_REQUIRED = yes
 
-SRC += thekey.c glow.c leds.c
+SRC += src/thekey.c src/glow.c src/leds.c
