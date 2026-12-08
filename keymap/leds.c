@@ -2,18 +2,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "leds.h"
 
-#include <stdio.h>
-
 #include "ws2812.h"
 
+static void set(int index, glow_colour_t colour) {
+    ws2812_set_color(index, colour.red, colour.green, colour.blue);
+}
+
 void leds_init(void) {
-    fprintf(stderr, "STUB:leds.init\n");
+    ws2812_init();
 }
 
 void leds_show(glow_frame_t frame) {
-    static int logged = 0;
-    if (!logged++) fprintf(stderr, "STUB:leds.show\n");
-    // Passes the frame through untouched, all five LEDs from key 1's colour.
-    for (int i = 0; i < 5; i++) ws2812_set_color(i, frame.key[0].red, frame.key[0].green, frame.key[0].blue);
+    set(THEKEY_LED_KEY1, frame.key[0]);
+    set(THEKEY_LED_KEY2, frame.key[1]);
+    set(THEKEY_LED_KEY3, frame.key[2]);
+    set(THEKEY_LED_UNDERGLOW_A, frame.underglow);
+    set(THEKEY_LED_UNDERGLOW_B, frame.underglow);
     ws2812_flush();
 }

@@ -58,12 +58,12 @@ need without having to have the formal documentation").
   Tasks:
   1. [done] Write the skeleton assertion (`tests/test_skeleton.cpp`)
   2. [done] Name the seams (this list)
-  3. Scaffold one stub per seam
-  4. Declare the include rules between seams; break one deliberately
-  5. Forecast the chain, run, compare
-  6. Replace glow (innermost), re-walk
-  7. Replace leds, re-walk
-  8. Replace thekey, re-walk
+  3. [done] Scaffold one stub per seam
+  4. [done] Declare the include rules between seams; break one deliberately
+  5. [done] Forecast the chain, run, compare
+  6. [done] Replace glow (innermost), re-walk
+  7. [done] Replace leds, re-walk
+  8. [done] Replace thekey, re-walk
 
   Skeleton sentence (agreed 2026-12-08):
   "Starting with every LED off, holding key 1, then key 2, then key 3 sends

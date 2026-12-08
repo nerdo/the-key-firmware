@@ -85,6 +85,7 @@ TEST_F(Skeleton, StartingWithEveryLedOffHoldingKeys1To3SendsTheirKeystrokesAndLi
     run_one_scan_loop();
     idle_for(3000);
     journey += "released: " + globe(last_extra) + " " + keys(last_keys) + " " + lights() + "\n";
+    std::fprintf(stderr, "JOURNEY\n%s", journey.c_str());
 
     // RAlt is HID modifier bit 0x40; M is usage 0x10; Comma is usage 0x36;
     // Globe is consumer usage 0x029D (Apple Accessory Design Guidelines,

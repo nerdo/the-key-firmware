@@ -22,7 +22,7 @@ typedef struct {
 } glow_frame_t;
 
 typedef struct {
-    uint8_t stub_last_key;
+    uint8_t unused;
 } glow_t;
 
 void         glow_init(glow_t *glow);
