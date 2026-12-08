@@ -26,7 +26,7 @@ need without having to have the formal documentation").
 - behavior: while key 2 is held its own LED fades in to green, and fades out on release
 - behavior: while key 3 is held its own LED fades in to blue, and fades out on release
 - behavior: the two underglow LEDs show the sum of the held keys' colours, with the same fades
-- behavior: a fade in finishes within 1 second, and a fade out within 3 seconds
+- behavior: a fade in takes 48 ms and a fade out 1000 ms, on the Aurora Corne curves
 - behavior: each role (key 1-3 LED, underglow) drives the physical LED in that place (needs a probe flash to map)
 
 ## Phases
@@ -73,8 +73,11 @@ need without having to have the formal documentation").
 - Re-walk after the crossing [depends-on: Walking skeleton | parallel-safe: no, it is the skeleton | agent-suitable: no | shared-artifacts: none]
   1. [done] Walk names no stub; journey still fails on the sentence
 - Light engine [depends-on: Walking skeleton | parallel-safe: no, one working copy | agent-suitable: no | shared-artifacts: keymap/glow.*, tests/test_glow.cpp]
-  Fade rule: a held key's level rises 255 per 150 ms; a released key's level
-  falls 255 per 500 ms from wherever it is; integer division rounds down.
+  Fade rule (Dannel, 2026-12-08: "use what we have in Aurora Corne"): the
+  level rises over 48 ms on a smoothstep curve, holds at full while the key
+  is held, and fades over 1000 ms as (1 - t/1000)^2, starting at the release
+  or at the peak if that comes later; brightness is 255 * level^2. A key
+  pressed again mid-fade rises from the level it had.
   1. [done] test: with no key pressed, every light is off
   2. [done] impl: with no key pressed, every light is off
   3. [done] test: a key held past its fade-in shows its own colour at full brightness

@@ -22,16 +22,22 @@ typedef struct {
     glow_colour_t underglow;
 } glow_frame_t;
 
-// How long a light takes to rise from off to full brightness.
-#define GLOW_RISE_MS 150
-// How long a light takes to fall from full brightness to off.
-#define GLOW_FALL_MS 500
+// How long a light takes to rise from off to full brightness, on a smoothstep
+// curve (the Aurora Corne's RISE_MS).
+#define GLOW_RISE_MS 48
+// How long a light takes to fade from full to off: the Aurora Corne's
+// FADE_MS_AT_SPEED_1 (3000) at its default speed, 3.
+#define GLOW_FALL_MS 1000
 
-// One key's light: whether its key is held, and where its fade started.
+// One key's light: whether it has ever been lit, whether its key is held,
+// when it was last pressed and from what level it rose, and how long after
+// that press its fade starts (the release, or the peak if that came later).
 typedef struct {
+    bool     lit;
     bool     held;
-    uint32_t start_ms;
-    uint8_t  start_level;
+    uint32_t press_ms;
+    float    press_level;
+    uint32_t fade_after_ms;
 } glow_key_t;
 
 typedef struct {

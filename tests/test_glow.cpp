@@ -50,46 +50,61 @@ TEST(Glow, AKeyHeldPastItsFadeInShowsItsOwnColourAtFullBrightness) {
     EXPECT_EQ(key_lights(glow_frame(&glow, 1000)), "key1=FF0000 key2=00FF00 key3=0000FF");
 }
 
-TEST(Glow, HalfwayThroughTheFadeInAKeysLightIsAtLevel7F) {
+// The fades follow the Aurora Corne's glow at its default speed 3:
+// Spec: rmk-aurora-corne/ripple/src/glow.rs:L9-L13,L115,L144-L158@jj:c2d3c9e1
+//   rise over RISE_MS = 48 on x*x*(3 - 2x); a held key stays at its peak; a
+//   release fades from the peak, or from when the peak arrives if later;
+//   the fade lasts 3000 ms / speed and its level is left*left; the
+//   brightness is 255 * level * level, rounded down.
+// Spec: rmk-aurora-corne/underglow/src/lib.rs:L80@jj:c2d3c9e1 (speed: 3)
+// Expected values computed in 32-bit float in the session's calculation.
+
+// "rise ... on x*x*(3 - 2x)": at 24 of 48 ms the level is 0.5, and
+// 255 * 0.5 * 0.5 rounds down to 0x3F.
+TEST(Glow, HalfwayThroughTheFadeInAKeysLightIsAt3F) {
     glow_t glow;
     glow_init(&glow);
     glow_press(&glow, 0, 1000);
 
-    // Rises 255 per 150 ms: 255 * 75 / 150, rounded down, is 0x7F.
-    EXPECT_EQ(hex(glow_frame(&glow, 1075).key[0]), "7F0000");
+    EXPECT_EQ(hex(glow_frame(&glow, 1024).key[0]), "3F0000");
 }
 
-TEST(Glow, HalfwayThroughTheFadeOutFromFullAKeysLightIsAtLevel80) {
+// "the fade lasts 3000 ms / speed and its level is left*left": 500 of
+// 1000 ms leaves 0.5, a level of 0.25, and 255 * 0.25 * 0.25 rounds down to
+// 0x0F.
+TEST(Glow, HalfwayThroughTheFadeOutAKeysLightIsAt0F) {
     glow_t glow;
     glow_init(&glow);
     glow_press(&glow, 0, 0);
     glow_release(&glow, 0, 1000);
 
-    // Falls 255 per 500 ms: 255 - 255 * 250 / 500, rounded down, is 0x80.
-    EXPECT_EQ(hex(glow_frame(&glow, 1250).key[0]), "800000");
+    EXPECT_EQ(hex(glow_frame(&glow, 1500).key[0]), "0F0000");
 }
 
-TEST(Glow, AKeyReleasedMidFadeInFadesOutFromTheLevelItReached) {
+// "a release fades ... from when the peak arrives if later": released at
+// 10 ms, it peaks at 48 ms, so 500 ms after that it is halfway through the
+// fade, at 0x0F.
+TEST(Glow, AKeyReleasedBeforeItsPeakFinishesRisingThenFades) {
     glow_t glow;
     glow_init(&glow);
     glow_press(&glow, 0, 0);
-    glow_release(&glow, 0, 75);
+    glow_release(&glow, 0, 10);
 
-    // Reached 0x7F at 75 ms; 100 ms later it has fallen 255 * 100 / 500 = 51,
-    // rounded down, to 0x4C.
-    EXPECT_EQ(hex(glow_frame(&glow, 175).key[0]), "4C0000");
+    EXPECT_EQ(hex(glow_frame(&glow, 548).key[0]), "0F0000");
 }
 
+// Not in the Corne, which starts a second glow: here a key pressed again
+// mid-fade rises from the level it had. Halfway through the fade the level
+// is 0.25; 24 ms after the press it is 0.25 + 0.75 * 0.5 = 0.625, and
+// 255 * 0.625 * 0.625 rounds down to 0x63.
 TEST(Glow, AKeyPressedAgainMidFadeOutRisesFromTheLevelItHad) {
     glow_t glow;
     glow_init(&glow);
     glow_press(&glow, 0, 0);
     glow_release(&glow, 0, 1000);
-    glow_press(&glow, 0, 1250);
+    glow_press(&glow, 0, 1500);
 
-    // Had fallen to 0x80 at 1250 ms; 30 ms later it has risen 255 * 30 / 150
-    // = 51, to 0xB3.
-    EXPECT_EQ(hex(glow_frame(&glow, 1280).key[0]), "B30000");
+    EXPECT_EQ(hex(glow_frame(&glow, 1524).key[0]), "630000");
 }
 
 TEST(Glow, AKeyHeldForHoursStillShowsFullBrightness) {
@@ -119,6 +134,6 @@ TEST(Glow, TheUnderglowShowsTheSumOfTheKeysLightsAsTheyAre) {
     glow_press(&glow, 0, 0);
     glow_press(&glow, 1, 1000);
 
-    // Key 1 is full red; key 2 is halfway through its fade-in, 0x7F green.
-    EXPECT_EQ(hex(glow_frame(&glow, 1075).underglow), "FF7F00");
+    // Key 1 is full red; key 2 is halfway through its fade-in, 0x3F green.
+    EXPECT_EQ(hex(glow_frame(&glow, 1024).underglow), "FF3F00");
 }
