@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# The firmware's parts, and which headers each may not include:
+#   glow   (light engine)  no QMK, no hardware, no other part
+#   leds   (LED output)    may use glow and the LED driver, not thekey or QMK
+#   thekey (QMK hooks)     may use everything
+set -euo pipefail
+keymap="$(cd "$(dirname "$0")/../keymap" && pwd)"
+status=0
+
+forbid() {
+    local zone="$1"; shift
+    for header in "$@"; do
+        if grep -Hn "#include [<\"]$header[>\"]" "$keymap/$zone".[ch]; then
+            echo "boundaries: $zone may not include $header" >&2
+            status=1
+        fi
+    done
+}
+
+forbid glow quantum.h ws2812.h timer.h leds.h thekey.h
+forbid leds quantum.h timer.h thekey.h
+
+[ "$status" -eq 0 ] && echo "boundaries: ok"
+exit "$status"

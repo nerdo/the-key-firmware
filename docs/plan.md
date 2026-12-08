@@ -26,6 +26,8 @@ need without having to have the formal documentation").
 - behavior: while key 2 is held its own LED fades in to green, and fades out on release
 - behavior: while key 3 is held its own LED fades in to blue, and fades out on release
 - behavior: the two underglow LEDs show the sum of the held keys' colours, with the same fades
+- behavior: a fade in finishes within 1 second, and a fade out within 3 seconds
+- behavior: each role (key 1-3 LED, underglow) drives the physical LED in that place (needs a probe flash to map)
 
 ## Phases
 
@@ -35,6 +37,39 @@ need without having to have the formal documentation").
   3. Read the current flash into `backup/` and record its checksum
   4. Read the backup a second time and confirm both reads match
 - Walking skeleton [depends-on: Setup | parallel-safe: no, it is the walking skeleton | agent-suitable: no | shared-artifacts: keyboards/**, tests/**]
+
+  Parts of the request:
+  - key 1 sends Globe
+  - key 2 sends Right Option + M
+  - key 3 sends Right Option + Comma
+  - releasing a key releases what it sent
+  - all LEDs off at power-on
+  - each key's own LED glows its colour (red, green, blue) while held
+  - the two underglow LEDs show the sum of the held keys' colours
+  - lights fade in on press and fade out on release
+
+  Seams on the thread, outermost first:
+  1. thekey: the firmware's QMK hooks. Key events in, LED frames out, and
+     the composition root. `keymap/thekey.c`
+  2. glow: the light engine. Held keys and the time in, five colours out.
+     `keymap/glow.c`
+  3. leds: writes a frame of five colours to the LED driver. `keymap/leds.c`
+
+  Tasks:
+  1. [done] Write the skeleton assertion (`tests/test_skeleton.cpp`)
+  2. [done] Name the seams (this list)
+  3. Scaffold one stub per seam
+  4. Declare the include rules between seams; break one deliberately
+  5. Forecast the chain, run, compare
+  6. Replace glow (innermost), re-walk
+  7. Replace leds, re-walk
+  8. Replace thekey, re-walk
+
+  Skeleton sentence (agreed 2026-12-08):
+  "Starting with every LED off, holding key 1, then key 2, then key 3 sends
+  Globe, Right Option + M and Right Option + Comma, fades each key's own LED
+  up to red, green and blue and the two underglow LEDs up to white; releasing
+  all three releases every key and fades every LED back to off."
 - Remaining phases are ranked once the skeleton's walk names no stub.
 
 ## Definition of Done
