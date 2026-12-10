@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs The Key's firmware tests in QMK's test harness, then the include
-# rules between the firmware's parts.
+# Runs The Key's firmware tests in QMK's test harness, the CLI's tests, then
+# the include rules between the firmware's parts.
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 qmk_home="$(qmk config -ro user.qmk_home | sed -e "s/^[^=]*=//" -e "s/ (.*)$//")"
@@ -11,4 +11,5 @@ rsync -a --delete "$repo/tests/" "$qmk_home/tests/thekey/"
 # compiles.
 rm -rf "$qmk_home/.build/test_obj/thekey" "$qmk_home/.build/test/thekey".*
 make -C "$qmk_home" test:thekey
+python3 -m unittest "$repo/tests/test_thekey_led.py"
 "$repo/scripts/boundaries"

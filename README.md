@@ -16,6 +16,32 @@ keys that light up while held.
 - Every LED is off at power-on.
 - Lights fade like the Aurora Corne's glow: a 48 ms smoothstep rise, a hold at full while the key is down, and a 1000 ms fade after release. Brightness is the level squared.
 
+## Host control
+
+The computer can hold a key's light through a raw HID report, without sending
+any keystroke. A held key lights exactly as a pressed key does, including the
+underglow sum. This needs the firmware in this repo and Python's `hid` package.
+
+| Command | What it does |
+|---|---|
+| `tools/thekey-led hold 1` | Holds key 1 until the CLI releases it |
+| `tools/thekey-led hold 1 2 --lock` | Holds keys 1 and 2; only the CLI can release them |
+| `tools/thekey-led release 1` | Releases key 1 |
+| `tools/thekey-led release all` | Releases all three |
+
+A host hold without `--lock` yields to the key: pressing that key on the board
+takes it back, and the light then follows the key. A locked hold ignores the
+board, so only `release` or a power cycle clears it.
+
+The report is 32 bytes on usage page `0xFF60`, usage `0x61`, on vendor `0x359B`,
+product `0x000E`.
+
+| Byte | Meaning |
+|---|---|
+| 0 | `1` to set the host state, `2` to clear keys |
+| 1 | Keys the CLI holds, or clears: bit 0 is key 1 |
+| 2 | Locked keys; a set bit means only the CLI releases it |
+
 ## Why QMK and not RMK
 
 The Key runs on an ATmega32U4, an 8-bit AVR chip. [RMK](https://github.com/rmk-rs/rmk) supports ARM, RISC-V and ESP32 chips only, so this firmware is QMK in C.
@@ -27,12 +53,13 @@ The Key runs on an ATmega32U4, an 8-bit AVR chip. [RMK](https://github.com/rmk-r
 - A QMK checkout set as `user.qmk_home` (for example with `qmk setup`).
   This firmware was built against QMK commit `261e936c`.
 - `rsync`.
+- Python's `hid` package for the CLI (`pip install hid`).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `scripts/test` | Copies the keymap and tests into the QMK checkout, runs the tests in QMK's test harness, then checks the include rules between the firmware's parts |
+| `scripts/test` | Copies the keymap and tests into the QMK checkout, runs the tests in QMK's test harness, runs the CLI's tests, then checks the include rules between the firmware's parts |
 | `scripts/build` | Builds `firmware/thekey.hex` |
 | `scripts/flash` | Flashes `firmware/thekey.hex`, or the `.hex` file given |
 
@@ -48,10 +75,12 @@ To restore stock behaviour (Ctrl, C, V), run `scripts/flash backup/drop_thekey_v
 | Path | What it holds |
 |---|---|
 | `keymap/src/glow.c` | The light engine: held keys and the time in, LED colours out. Plain C, no QMK or hardware |
-| `keymap/src/thekey.c` | The QMK hooks: sends Globe, feeds key presses to the engine and frames to the LEDs |
+| `keymap/src/thekey.c` | The QMK hooks: sends Globe, feeds key presses and host reports to the engine, and frames to the LEDs |
+| `keymap/src/host_hold.c` | Merges the keys the CLI holds with the keys the board holds, and reports the press and release edges |
 | `keymap/src/leds.c` | Writes a frame to the five WS2812 LEDs, in their order on the data line |
 | `keymap/keymap.c` | The three keys' layout |
-| `tests/` | Tests run in QMK's googletest harness, with a fake LED driver |
+| `tests/` | Tests run in QMK's googletest harness, with a fake LED driver, plus the CLI's Python tests |
+| `tools/thekey-led` | The host CLI that holds and releases keys |
 | `tools/led-probe/` | Diagnostic firmware that lights each LED position in its own colour |
 | `docs/plan.md` | The build plan and the decisions behind it |
 

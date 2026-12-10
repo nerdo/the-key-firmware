@@ -12,6 +12,11 @@ enum thekey_keycodes {
     THEKEY_GLOBE = SAFE_RANGE,
 };
 
+// The CLI's raw HID report: byte 0 is the opcode, byte 1 the held keys (bit 0
+// is key 1), byte 2 the locked keys.
+#define THEKEY_HOST_SET   1
+#define THEKEY_HOST_CLEAR 2
+
 // What each key sends, left to right; key 1 is furthest from the USB cable.
 #define THEKEY_KEY1 THEKEY_GLOBE
 #define THEKEY_KEY2 RALT(KC_M)

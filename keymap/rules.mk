@@ -3,4 +3,7 @@
 RGBLIGHT_ENABLE = no
 WS2812_DRIVER_REQUIRED = yes
 
-SRC += src/thekey.c src/glow.c src/leds.c
+# The CLI holds keys through a raw HID report.
+RAW_ENABLE = yes
+
+SRC += src/thekey.c src/glow.c src/leds.c src/host_hold.c

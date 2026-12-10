@@ -9,6 +9,7 @@ THEKEY_DIR = keyboards/drop/thekey/v2/keymaps/dannel
 SRC += $(THEKEY_DIR)/src/thekey.c
 SRC += $(THEKEY_DIR)/src/glow.c
 SRC += $(THEKEY_DIR)/src/leds.c
+SRC += $(THEKEY_DIR)/src/host_hold.c
 SRC += tests/thekey/fake_ws2812.c
 
 # Only src/: the keymap folder also holds keymap.c, which would replace the
