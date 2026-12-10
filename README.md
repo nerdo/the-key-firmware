@@ -33,6 +33,17 @@ A host hold without `--lock` yields to the key: pressing that key on the board
 takes it back, and the light then follows the key. A locked hold ignores the
 board, so only `release` or a power cycle clears it.
 
+On Linux, the raw HID interface is root-owned, so install the rule once:
+
+```
+sudo cp udev/50-thekey.rules /etc/udev/rules.d/
+sudo udevadm control --reload
+```
+
+macOS and Windows need no equivalent: the interface uses a vendor-defined usage
+page, so macOS does not treat it as a keyboard and asks for no Input Monitoring
+permission, and Windows grants HID access to the user.
+
 The report is 32 bytes on usage page `0xFF60`, usage `0x61`, on vendor `0x359B`,
 product `0x000E`.
 
@@ -81,6 +92,7 @@ To restore stock behaviour (Ctrl, C, V), run `scripts/flash backup/drop_thekey_v
 | `keymap/keymap.c` | The three keys' layout |
 | `tests/` | Tests run in QMK's googletest harness, with a fake LED driver, plus the CLI's Python tests |
 | `tools/thekey-led` | The host CLI that holds and releases keys |
+| `udev/50-thekey.rules` | The Linux rule that lets the CLI open the raw HID interface |
 | `tools/led-probe/` | Diagnostic firmware that lights each LED position in its own colour |
 | `docs/plan.md` | The build plan and the decisions behind it |
 

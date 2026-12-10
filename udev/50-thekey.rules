@@ -1,0 +1,3 @@
+# The Key V2 (Drop) raw HID interface, so an unprivileged CLI can open it.
+# Install: sudo cp udev/50-thekey.rules /etc/udev/rules.d/ && sudo udevadm control --reload
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="359b", ATTRS{idProduct}=="000e", TAG+="uaccess"
