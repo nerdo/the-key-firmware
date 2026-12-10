@@ -38,7 +38,11 @@ On Linux, the raw HID interface is root-owned, so install the rule once:
 ```
 sudo cp udev/50-thekey.rules /etc/udev/rules.d/
 sudo udevadm control --reload
+sudo udevadm trigger --subsystem-match=hidraw
 ```
+
+The trigger re-applies the rules to nodes that already exist. Unplugging and
+replugging The Key does the same.
 
 macOS and Windows need no equivalent: the interface uses a vendor-defined usage
 page, so macOS does not treat it as a keyboard and asks for no Input Monitoring
