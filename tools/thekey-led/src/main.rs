@@ -1,0 +1,69 @@
+// The Key's host LED channel: hidapi adapter and exit codes.
+
+use std::ffi::CString;
+use std::process::ExitCode;
+
+use clap::Parser;
+use hidapi::{HidApi, HidDevice};
+use thekey_led::{Candidate, Cli, PRODUCT_ID, VENDOR_ID, Writer, command_report, select_path, send};
+
+struct DeviceWriter(HidDevice);
+
+impl Writer for DeviceWriter {
+    fn write_report(&self, report: &[u8]) -> Result<usize, String> {
+        self.0.write(report).map_err(|error| error.to_string())
+    }
+}
+
+struct Failure {
+    code: u8,
+    message: String,
+}
+
+impl Failure {
+    fn invalid(message: String) -> Self {
+        Self { code: 2, message }
+    }
+
+    fn device(message: String) -> Self {
+        Self { code: 1, message }
+    }
+}
+
+fn run(cli: &Cli) -> Result<(), Failure> {
+    let report = command_report(cli).map_err(Failure::invalid)?;
+
+    let mut api = HidApi::new().map_err(|error| Failure::device(format!("cannot start hidapi: {error}")))?;
+    api.add_devices(VENDOR_ID, PRODUCT_ID)
+        .map_err(|error| Failure::device(format!("cannot list HID devices: {error}")))?;
+
+    let candidates: Vec<Candidate> = api
+        .device_list()
+        .map(|device| Candidate {
+            path: device.path().to_bytes().to_vec(),
+            usage_page: device.usage_page(),
+            usage: device.usage(),
+        })
+        .collect();
+
+    let path = select_path(&candidates, cli.path.as_deref().map(str::as_bytes))
+        .ok_or_else(|| Failure::device("The Key's raw HID interface was not found".to_string()))?;
+
+    let path = CString::new(path).map_err(|_| Failure::device("the device path holds a zero byte".to_string()))?;
+    let device = api
+        .open_path(&path)
+        .map_err(|error| Failure::device(format!("cannot open The Key's raw HID interface: {error}")))?;
+
+    send(&DeviceWriter(device), &report).map_err(Failure::device)
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    match run(&cli) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(failure) => {
+            eprintln!("{}", failure.message);
+            ExitCode::from(failure.code)
+        }
+    }
+}

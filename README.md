@@ -48,6 +48,19 @@ macOS and Windows need no equivalent: the interface uses a vendor-defined usage
 page, so macOS does not treat it as a keyboard and asks for no Input Monitoring
 permission, and Windows grants HID access to the user.
 
+Build the CLI with `scripts/build-led`, then run
+`tools/thekey-led/target/release/thekey-led`. It finds The Key by vendor
+`0x359B`, product `0x000E` and the raw HID usage page, so no address is needed.
+With more than one The Key connected, `--path` picks one:
+
+```
+thekey-led --path /dev/hidraw1 hold 1
+```
+
+The path is the raw HID interface's, as hidapi reports it. A path that is not
+the raw HID interface is refused, so a keyboard interface cannot be written to
+by mistake.
+
 The report is 32 bytes on usage page `0xFF60`, usage `0x61`, on vendor `0x359B`,
 product `0x000E`.
 
@@ -68,7 +81,7 @@ The Key runs on an ATmega32U4, an 8-bit AVR chip. [RMK](https://github.com/rmk-r
 - A QMK checkout set as `user.qmk_home` (for example with `qmk setup`).
   This firmware was built against QMK commit `261e936c`.
 - `rsync`.
-- Python's `hid` package for the CLI (`pip install hid`).
+- Rust toolchain (`cargo`) for the CLI.
 
 ## Commands
 
@@ -76,6 +89,7 @@ The Key runs on an ATmega32U4, an 8-bit AVR chip. [RMK](https://github.com/rmk-r
 |---|---|
 | `scripts/test` | Copies the keymap and tests into the QMK checkout, runs the tests in QMK's test harness, runs the CLI's tests, then checks the include rules between the firmware's parts |
 | `scripts/build` | Builds `firmware/thekey.hex` |
+| `scripts/build-led` | Builds the Rust CLI into `tools/thekey-led/target/release/thekey-led` |
 | `scripts/flash` | Flashes `firmware/thekey.hex`, or the `.hex` file given |
 
 ## Flashing
@@ -95,7 +109,7 @@ To restore stock behaviour (Ctrl, C, V), run `scripts/flash backup/drop_thekey_v
 | `keymap/src/leds.c` | Writes a frame to the five WS2812 LEDs, in their order on the data line |
 | `keymap/keymap.c` | The three keys' layout |
 | `tests/` | Tests run in QMK's googletest harness, with a fake LED driver, plus the CLI's Python tests |
-| `tools/thekey-led` | The host CLI that holds and releases keys |
+| `tools/thekey-led/` | The Rust CLI crate that holds and releases keys |
 | `udev/50-thekey.rules` | The Linux rule that lets the CLI open the raw HID interface |
 | `tools/led-probe/` | Diagnostic firmware that lights each LED position in its own colour |
 | `docs/plan.md` | The build plan and the decisions behind it |

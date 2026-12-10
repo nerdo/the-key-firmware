@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Builds the Rust CLI into tools/thekey-led/target/release/thekey-led.
+set -euo pipefail
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+cargo build --release --manifest-path "$repo/tools/thekey-led/Cargo.toml"
+echo "built: $repo/tools/thekey-led/target/release/thekey-led"
