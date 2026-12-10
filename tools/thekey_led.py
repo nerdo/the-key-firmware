@@ -40,14 +40,15 @@ def find_path(hid_module):
     return None
 
 
-def send_report(report):
-    import hid
+def send_report(report, hid_module=None):
+    if hid_module is None:
+        import hid as hid_module
 
-    path = find_path(hid)
+    path = find_path(hid_module)
     if path is None:
         raise RuntimeError("The Key's raw HID interface was not found")
-    device = hid.device()
-    device.open_path(path)
+
+    device = hid_module.Device(path=path)
     try:
         device.write(report)
     finally:

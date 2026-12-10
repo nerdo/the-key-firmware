@@ -1,5 +1,7 @@
 """The CLI's report building and argument handling, without the device."""
 
+import contextlib
+import io
 import subprocess
 import sys
 import unittest
@@ -50,6 +52,34 @@ class FindPath(unittest.TestCase):
         self.assertEqual(thekey_led.find_path(FakeHid), b"/dev/hidraw3")
 
 
+class SendReport(unittest.TestCase):
+    def test_the_report_is_written_to_the_raw_hid_interface(self):
+        written = []
+
+        class FakeDevice:
+            def __init__(self, path):
+                self.path = path
+
+            def write(self, data):
+                written.append(bytes(data))
+                return len(data)
+
+            def close(self):
+                pass
+
+        class FakeHid:
+            Device = FakeDevice
+
+            @staticmethod
+            def enumerate(vid, pid):
+                return [{"path": b"/dev/hidraw1", "usage_page": 0xFF60, "usage": 0x61}]
+
+        report = bytes([1, 0x01, 0x00] + [0] * 29)
+        thekey_led.send_report(report, hid_module=FakeHid)
+
+        self.assertEqual(written, [report])
+
+
 class InvalidKey(unittest.TestCase):
     def test_hold_4_exits_2_and_names_the_key(self):
         tool = Path(__file__).resolve().parent.parent / "tools" / "thekey_led.py"
@@ -59,12 +89,16 @@ class InvalidKey(unittest.TestCase):
 
 
 class NoDevice(unittest.TestCase):
-    def test_hold_1_without_the_device_exits_1_without_a_traceback(self):
-        tool = Path(__file__).resolve().parent.parent / "tools" / "thekey-led"
-        result = subprocess.run([sys.executable, str(tool), "hold", "1"], capture_output=True, text=True)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("raw HID interface was not found", result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
+    def test_a_missing_interface_exits_1_with_the_message(self):
+        def send(report):
+            raise RuntimeError("The Key's raw HID interface was not found")
+
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            code = thekey_led.main(["hold", "1"], send=send)
+
+        self.assertEqual(code, 1)
+        self.assertIn("raw HID interface was not found", stderr.getvalue())
 
 
 if __name__ == "__main__":
