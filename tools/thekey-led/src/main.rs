@@ -5,13 +5,17 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use hidapi::{HidApi, HidDevice};
-use thekey_led::{Candidate, Cli, PRODUCT_ID, VENDOR_ID, Writer, command_report, select_path, send};
+use thekey_led::{Candidate, Cli, PRODUCT_ID, VENDOR_ID, Writer, command_report, frame_report, select_path, send};
 
-struct DeviceWriter(HidDevice);
+struct DeviceWriter {
+    device: HidDevice,
+    with_report_id: bool,
+}
 
 impl Writer for DeviceWriter {
     fn write_report(&self, report: &[u8]) -> Result<usize, String> {
-        self.0.write(report).map_err(|error| error.to_string())
+        let framed = frame_report(report, self.with_report_id);
+        self.device.write(&framed).map_err(|error| error.to_string())
     }
 }
 
@@ -54,7 +58,10 @@ fn run(cli: &Cli) -> Result<(), Failure> {
         .open_path(&path)
         .map_err(|error| Failure::device(format!("cannot open The Key's raw HID interface: {error}")))?;
 
-    send(&DeviceWriter(device), &report).map_err(Failure::device)
+    // macOS and Windows pass byte 0 as the HID report ID, so the report gets a
+    // leading zero there. Linux hidraw sends the buffer as the report itself.
+    let with_report_id = cfg!(any(target_os = "macos", target_os = "windows"));
+    send(&DeviceWriter { device, with_report_id }, &report).map_err(Failure::device)
 }
 
 fn main() -> ExitCode {

@@ -101,6 +101,16 @@ pub fn command_report(cli: &Cli) -> Result<[u8; REPORT_LEN], String> {
     }
 }
 
+pub fn frame_report(report: &[u8], with_report_id: bool) -> Vec<u8> {
+    if !with_report_id {
+        return report.to_vec();
+    }
+    let mut framed = Vec::with_capacity(report.len() + 1);
+    framed.push(0);
+    framed.extend_from_slice(report);
+    framed
+}
+
 pub fn send(writer: &dyn Writer, report: &[u8]) -> Result<(), String> {
     writer
         .write_report(report)
@@ -199,6 +209,27 @@ mod tests {
     fn release_all_builds_a_clear_all_report() {
         let cli = Cli::parse_from(["thekey-led", "release", "all"]);
         assert_eq!(&command_report(&cli).unwrap()[..3], &[2, 7, 0]);
+    }
+
+    // Spec: hidapi's macOS set_report treats byte 0 as the report ID
+    // (mac/hid.c, read 2026-12-10). A report ID of 0 carries the payload.
+    // "A framed report puts the zero report ID in front."
+    #[test]
+    fn a_framed_report_puts_the_zero_report_id_in_front() {
+        let report = build_report(OP_CLEAR, 0x04, 0);
+        let framed = frame_report(&report, true);
+        assert_eq!(framed.len(), 33);
+        assert_eq!(framed[0], 0);
+        assert_eq!(&framed[1..], &report[..]);
+    }
+
+    // Spec: hidapi's Linux hidraw write sends the buffer as the report
+    // (linux/hid.c, read 2026-12-10), so the report carries no report ID byte.
+    // "An unframed report is the report itself."
+    #[test]
+    fn an_unframed_report_is_the_report_itself() {
+        let report = build_report(OP_CLEAR, 0x04, 0);
+        assert_eq!(frame_report(&report, false), report.to_vec());
     }
 
     // Spec: tests/test_thekey_led.py:L55-L81@jj:c3c06b54
