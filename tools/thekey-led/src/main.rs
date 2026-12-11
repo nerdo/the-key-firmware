@@ -58,6 +58,8 @@ fn run(cli: &Cli) -> Result<(), Failure> {
         .device_list()
         .map(|device| Candidate {
             path: device.path().to_bytes().to_vec(),
+            vendor_id: device.vendor_id(),
+            product_id: device.product_id(),
             usage_page: device.usage_page(),
             usage: device.usage(),
         })

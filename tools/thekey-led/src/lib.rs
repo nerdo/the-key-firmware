@@ -46,6 +46,8 @@ pub enum Command {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Candidate {
     pub path: Vec<u8>,
+    pub vendor_id: u16,
+    pub product_id: u16,
     pub usage_page: u16,
     pub usage: u16,
 }
@@ -81,6 +83,11 @@ pub fn parse_keys(values: &[String]) -> Result<u8, String> {
     Ok(mask)
 }
 
+// Other QMK keyboards use the same raw HID usage page, so the IDs pick The Key.
+pub fn is_the_key(candidate: &Candidate) -> bool {
+    candidate.vendor_id == VENDOR_ID && candidate.product_id == PRODUCT_ID
+}
+
 pub fn is_raw_hid(candidate: &Candidate) -> bool {
     candidate.usage_page == RAW_USAGE_PAGE && candidate.usage == RAW_USAGE
 }
@@ -88,7 +95,7 @@ pub fn is_raw_hid(candidate: &Candidate) -> bool {
 pub fn select_path(candidates: &[Candidate], path: Option<&[u8]>) -> Option<Vec<u8>> {
     candidates
         .iter()
-        .find(|candidate| is_raw_hid(candidate) && path.is_none_or(|path| candidate.path == path))
+        .find(|candidate| is_the_key(candidate) && is_raw_hid(candidate) && path.is_none_or(|path| candidate.path == path))
         .map(|candidate| candidate.path.clone())
 }
 
@@ -196,8 +203,33 @@ mod tests {
     #[test]
     fn the_raw_hid_interface_is_chosen() {
         let candidates = vec![
-            Candidate { path: b"/dev/hidraw0".to_vec(), usage_page: 1, usage: 6 },
-            Candidate { path: b"/dev/hidraw1".to_vec(), usage_page: RAW_USAGE_PAGE, usage: RAW_USAGE },
+            Candidate { path: b"/dev/hidraw0".to_vec(), vendor_id: VENDOR_ID, product_id: PRODUCT_ID, usage_page: 1, usage: 6 },
+            Candidate { path: b"/dev/hidraw1".to_vec(), vendor_id: VENDOR_ID, product_id: PRODUCT_ID, usage_page: RAW_USAGE_PAGE, usage: RAW_USAGE },
+        ];
+        assert_eq!(select_path(&candidates, None), Some(b"/dev/hidraw1".to_vec()));
+    }
+
+    // Spec: the Mac lists a dCorne mini with the same raw HID usage page as The
+    // Key (ioreg output, 2026-12-11), and the CLI reached it, which answered
+    // with VIA's protocol version reply `01 00 09`.
+    // "Another QMK keyboard listed first is skipped; The Key's raw HID interface is chosen."
+    #[test]
+    fn another_qmk_keyboard_listed_first_is_skipped() {
+        let candidates = vec![
+            Candidate {
+                path: b"/dev/hidraw4".to_vec(),
+                vendor_id: 0x4653,
+                product_id: 0x0001,
+                usage_page: RAW_USAGE_PAGE,
+                usage: RAW_USAGE,
+            },
+            Candidate {
+                path: b"/dev/hidraw1".to_vec(),
+                vendor_id: VENDOR_ID,
+                product_id: PRODUCT_ID,
+                usage_page: RAW_USAGE_PAGE,
+                usage: RAW_USAGE,
+            },
         ];
         assert_eq!(select_path(&candidates, None), Some(b"/dev/hidraw1".to_vec()));
     }
@@ -207,8 +239,8 @@ mod tests {
     #[test]
     fn a_given_path_is_used_only_when_it_is_the_raw_hid_interface() {
         let candidates = vec![
-            Candidate { path: b"/dev/hidraw0".to_vec(), usage_page: 1, usage: 6 },
-            Candidate { path: b"/dev/hidraw1".to_vec(), usage_page: RAW_USAGE_PAGE, usage: RAW_USAGE },
+            Candidate { path: b"/dev/hidraw0".to_vec(), vendor_id: VENDOR_ID, product_id: PRODUCT_ID, usage_page: 1, usage: 6 },
+            Candidate { path: b"/dev/hidraw1".to_vec(), vendor_id: VENDOR_ID, product_id: PRODUCT_ID, usage_page: RAW_USAGE_PAGE, usage: RAW_USAGE },
         ];
         assert_eq!(
             select_path(&candidates, Some(b"/dev/hidraw1")),
