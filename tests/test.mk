@@ -3,6 +3,7 @@
 # qmk_firmware/keyboards/drop/thekey/v2/keymaps/dannel before running.
 
 EXTRAKEY_ENABLE = yes
+RAW_ENABLE = yes
 
 THEKEY_DIR = keyboards/drop/thekey/v2/keymaps/dannel
 

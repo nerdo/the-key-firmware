@@ -185,3 +185,19 @@ TEST_F(HostHold, ClearingKey3FromTheHostTurnsItsLightOff) {
 
     EXPECT_EQ(colour(THEKEY_LED_KEY3), "000000");
 }
+
+TEST_F(HostHold, ReceivingAReportKeepsItForTheHostToRead) {
+    TestDriver driver;
+    fake_ws2812_reset();
+    keyboard_post_init_user();
+
+    send_report(THEKEY_HOST_SET, 0x05, 0x00);
+
+    uint8_t        length = 0;
+    const uint8_t *last   = thekey_last_report(&length);
+
+    EXPECT_EQ(length, 32);
+    EXPECT_EQ(last[0], 1);
+    EXPECT_EQ(last[1], 5);
+    EXPECT_EQ(last[2], 0);
+}

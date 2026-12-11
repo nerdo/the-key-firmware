@@ -5,7 +5,7 @@ use std::process::ExitCode;
 
 use clap::Parser;
 use hidapi::{HidApi, HidDevice};
-use thekey_led::{Candidate, Cli, PRODUCT_ID, VENDOR_ID, Writer, command_report, frame_report, select_path, send};
+use thekey_led::{Candidate, Cli, PRODUCT_ID, REPORT_LEN, VENDOR_ID, Writer, command_report, format_report, frame_report, select_path, send};
 
 struct DeviceWriter {
     device: HidDevice,
@@ -16,6 +16,14 @@ impl Writer for DeviceWriter {
     fn write_report(&self, report: &[u8]) -> Result<usize, String> {
         let framed = frame_report(report, self.with_report_id);
         self.device.write(&framed).map_err(|error| error.to_string())
+    }
+}
+
+impl DeviceWriter {
+    fn read_echo(&self, buffer: &mut [u8], timeout_ms: i32) -> Result<usize, String> {
+        self.device
+            .read_timeout(buffer, timeout_ms)
+            .map_err(|error| format!("cannot read the echo: {error}"))
     }
 }
 
@@ -66,7 +74,18 @@ fn run(cli: &Cli) -> Result<(), Failure> {
     // macOS and Windows pass byte 0 as the HID report ID, so the report gets a
     // leading zero there. Linux hidraw sends the buffer as the report itself.
     let with_report_id = cfg!(any(target_os = "macos", target_os = "windows"));
-    send(&DeviceWriter { device, with_report_id }, &report).map_err(Failure::device)
+    let writer = DeviceWriter { device, with_report_id };
+    send(&writer, &report).map_err(Failure::device)?;
+
+    if cli.echo {
+        let mut buffer = [0u8; REPORT_LEN];
+        match writer.read_echo(&mut buffer, 500) {
+            Ok(length) => println!("{}", format_report(&buffer[..length])),
+            Err(message) => return Err(Failure::device(message)),
+        }
+    }
+
+    Ok(())
 }
 
 fn main() -> ExitCode {

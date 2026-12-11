@@ -19,6 +19,9 @@ pub struct Cli {
     /// Raw HID path, when more than one The Key is connected
     #[arg(long, value_name = "PATH")]
     pub path: Option<String>,
+    /// Print the report the firmware echoes back, to prove it arrived
+    #[arg(long)]
+    pub echo: bool,
     #[command(subcommand)]
     pub command: Command,
 }
@@ -109,6 +112,10 @@ pub fn frame_report(report: &[u8], with_report_id: bool) -> Vec<u8> {
     framed.push(0);
     framed.extend_from_slice(report);
     framed
+}
+
+pub fn format_report(report: &[u8]) -> String {
+    report.iter().map(|byte| format!("{byte:02X}")).collect::<Vec<_>>().join(" ")
 }
 
 pub fn send(writer: &dyn Writer, report: &[u8]) -> Result<(), String> {
@@ -230,6 +237,13 @@ mod tests {
     fn an_unframed_report_is_the_report_itself() {
         let report = build_report(OP_CLEAR, 0x04, 0);
         assert_eq!(frame_report(&report, false), report.to_vec());
+    }
+
+    // Spec: the firmware echoes each report (thekey.c raw_hid_receive)
+    // "A report prints as two uppercase hex digits per byte, space separated."
+    #[test]
+    fn a_report_prints_as_hex_bytes() {
+        assert_eq!(format_report(&[2, 4, 0]), "02 04 00");
     }
 
     // Spec: tests/test_thekey_led.py:L55-L81@jj:c3c06b54

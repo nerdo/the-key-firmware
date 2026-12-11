@@ -17,6 +17,10 @@ enum thekey_keycodes {
 #define THEKEY_HOST_SET   1
 #define THEKEY_HOST_CLEAR 2
 
+// The last raw HID report the firmware received, so the host can check that a
+// report arrived.
+const uint8_t *thekey_last_report(uint8_t *length);
+
 // What each key sends, left to right; key 1 is furthest from the USB cable.
 #define THEKEY_KEY1 THEKEY_GLOBE
 #define THEKEY_KEY2 RALT(KC_M)

@@ -38,9 +38,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+static uint8_t last_report[32];
+static uint8_t last_length;
+
+const uint8_t *thekey_last_report(uint8_t *length) {
+    *length = last_length;
+    return last_report;
+}
+
 // The CLI's report: byte 0 is the opcode, byte 1 the held keys, byte 2 the
 // locked keys.
 void raw_hid_receive(uint8_t *data, uint8_t length) {
+    // Keep and echo the report, so the host can see what arrived.
+    for (uint8_t i = 0; i < length && i < sizeof(last_report); i++) last_report[i] = data[i];
+    last_length = length;
+    raw_hid_send(data, length);
+
     if (length < 3) return;
     switch (data[0]) {
         case THEKEY_HOST_SET:
