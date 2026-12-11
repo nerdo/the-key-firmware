@@ -38,6 +38,11 @@ fn run(cli: &Cli) -> Result<(), Failure> {
     let report = command_report(cli).map_err(Failure::invalid)?;
 
     let mut api = HidApi::new().map_err(|error| Failure::device(format!("cannot start hidapi: {error}")))?;
+
+    // macOS opens HID devices exclusively by default. Seizing the interface on
+    // every invocation races the system's own access, so open it shared.
+    #[cfg(target_os = "macos")]
+    api.set_open_exclusive(false);
     api.add_devices(VENDOR_ID, PRODUCT_ID)
         .map_err(|error| Failure::device(format!("cannot list HID devices: {error}")))?;
 
