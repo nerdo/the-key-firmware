@@ -73,7 +73,10 @@ TEST_F(HostHold, HoldingKeys1And2FromTheHostMakesTheUnderglowYellow) {
     EXPECT_EQ(colour(THEKEY_LED_UNDERGLOW_A), "FFFF00");
 }
 
-TEST_F(HostHold, ReleasingKey1FromTheHostTurnsItsLightOff) {
+// Spec: user report 2026-12-11: "hold just means hold that key as if I were
+// pressing it"; holding other keys must not clear keys already held.
+// "Holding key 2 after key 1 leaves key 1 lit."
+TEST_F(HostHold, HoldingKey2AfterKey1LeavesKey1Lit) {
     TestDriver driver;
     fake_ws2812_reset();
     keyboard_post_init_user();
@@ -81,11 +84,36 @@ TEST_F(HostHold, ReleasingKey1FromTheHostTurnsItsLightOff) {
     send_report(THEKEY_HOST_SET, 0x01, 0x00);
     run_one_scan_loop();
     idle_for(100);
-    send_report(THEKEY_HOST_SET, 0x00, 0x00);
+    send_report(THEKEY_HOST_SET, 0x02, 0x00);
     run_one_scan_loop();
     idle_for(1000);
 
-    EXPECT_EQ(colour(THEKEY_LED_KEY1), "000000");
+    EXPECT_EQ(colour(THEKEY_LED_KEY1), "FF0000");
+}
+
+// Spec: user report 2026-12-11, as above: a hold touches only the keys it names.
+// "A lock on key 1 survives holding key 2: pressing and releasing key 1 leaves it lit."
+TEST_F(HostHold, ALockOnKey1SurvivesHoldingKey2) {
+    TestDriver driver;
+    KeymapKey  key1(0, 0, 0, THEKEY_KEY1);
+    set_keymap({key1});
+    fake_ws2812_reset();
+    keyboard_post_init_user();
+
+    send_report(THEKEY_HOST_SET, 0x01, 0x01);
+    run_one_scan_loop();
+    idle_for(100);
+    send_report(THEKEY_HOST_SET, 0x02, 0x00);
+    run_one_scan_loop();
+    idle_for(100);
+
+    key1.press();
+    run_one_scan_loop();
+    key1.release();
+    run_one_scan_loop();
+    idle_for(1000);
+
+    EXPECT_EQ(colour(THEKEY_LED_KEY1), "FF0000");
 }
 
 TEST_F(HostHold, WithKey1LockedPressingAndReleasingItLeavesItsLightOn) {

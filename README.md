@@ -66,9 +66,12 @@ product `0x000E`.
 
 | Byte | Meaning |
 |---|---|
-| 0 | `1` to set the host state, `2` to clear keys |
+| 0 | `1` to hold keys, `2` to clear keys |
 | 1 | Keys the CLI holds, or clears: bit 0 is key 1 |
 | 2 | Locked keys; a set bit means only the CLI releases it |
+
+A hold adds the keys it names and sets their lock; keys it does not name stay
+as they were. A clear releases only the keys it names.
 
 ## Why QMK and not RMK
 

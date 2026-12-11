@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 #include "host_hold.h"
 
-// The CLI sends the whole host state at once, so a report replaces the held
-// and locked keys rather than adding to them.
+// A hold acts like pressing the keys it names: it adds them to the held keys
+// and sets their lock, and leaves every other key as it was.
 host_hold_edges_t host_hold_set(host_hold_t *hold, uint8_t hold_mask, uint8_t lock_mask) {
     uint8_t was  = hold->merged;
-    hold->host   = hold_mask;
-    hold->lock   = lock_mask & hold_mask;
+    hold->host  |= hold_mask;
+    hold->lock   = (uint8_t)((hold->lock & ~hold_mask) | (lock_mask & hold_mask));
     hold->merged = hold->physical | hold->host;
     return (host_hold_edges_t){hold->merged & ~was, was & ~hold->merged};
 }
