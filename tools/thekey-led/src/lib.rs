@@ -130,22 +130,20 @@ pub fn format_report(report: &[u8]) -> String {
     report.iter().map(|byte| format!("{byte:02X}")).collect::<Vec<_>>().join(" ")
 }
 
-// The macOS host can echo a report it did not send, so the write is retried
-// until the echo matches the report.
-pub fn send_checked(link: &dyn Link, report: &[u8], attempts: u32) -> Result<Vec<u8>, String> {
-    let mut last = String::from("no echo");
-    for _ in 0..attempts {
-        link.write_report(report)?;
-        let mut echo = [0u8; REPORT_LEN];
-        match link.read_report(&mut echo, 500) {
-            Ok(length) if length == report.len() && &echo[..length] == report => {
-                return Ok(echo[..length].to_vec());
-            }
-            Ok(length) => last = format!("echoed {length} bytes, not the report"),
-            Err(error) => last = error,
-        }
+// The firmware echoes each report. A missing or different echo means the
+// report did not arrive as sent, so it is an error rather than a retry.
+pub fn send_checked(link: &dyn Link, report: &[u8]) -> Result<Vec<u8>, String> {
+    link.write_report(report)?;
+    let mut echo = [0u8; REPORT_LEN];
+    let length = link.read_report(&mut echo, 500)?;
+    if echo[..length] == *report {
+        return Ok(echo[..length].to_vec());
     }
-    Err(format!("the firmware did not echo the report: {last}"))
+    Err(format!(
+        "The Key echoed a different report\n  sent:   {}\n  echoed: {}",
+        format_report(report),
+        format_report(&echo[..length])
+    ))
 }
 
 pub fn send(writer: &dyn Writer, report: &[u8]) -> Result<(), String> {
@@ -295,23 +293,59 @@ mod tests {
         }
     }
 
-    // Spec: the macOS host can echo a report it did not send (the system's LED
-    // report, observed 2026-12-11). "A mismatched echo is retried until the
-    // report comes back."
-    #[test]
-    fn a_mismatched_echo_is_retried_until_the_report_comes_back() {
-        let report = build_report(OP_SET, 0x01, 0x00);
+    // A wrong echo first, then the right one: a retry would hide the wrong one.
+    fn wrong_then_right(report: &[u8]) -> FakeLink {
         let mut wrong = vec![1u8, 0, 9];
         wrong.resize(REPORT_LEN, 0);
-        let fake = FakeLink {
+        FakeLink {
             echoes: std::cell::RefCell::new(vec![wrong, report.to_vec()]),
+            writes: std::cell::Cell::new(0),
+        }
+    }
+
+    // Spec: a lost report must not exit 0 (user report 2026-12-10: release 3
+    // exited 0 and the light stayed on); the retry was removed 2026-12-11.
+    // "A mismatched echo is an error that shows the sent and the echoed report."
+    #[test]
+    fn a_mismatched_echo_is_an_error_showing_both_reports() {
+        let report = build_report(OP_SET, 0x01, 0x00);
+        let fake = wrong_then_right(&report);
+        let mut wrong = vec![1u8, 0, 9];
+        wrong.resize(REPORT_LEN, 0);
+
+        assert_eq!(
+            send_checked(&fake, &report),
+            Err(format!(
+                "The Key echoed a different report\n  sent:   {}\n  echoed: {}",
+                format_report(&report),
+                format_report(&wrong)
+            ))
+        );
+    }
+
+    // Spec: the retry was removed 2026-12-11, so a fault shows on the first try.
+    // "A report is written once, even when its echo does not match."
+    #[test]
+    fn a_report_is_written_once_when_its_echo_does_not_match() {
+        let report = build_report(OP_SET, 0x01, 0x00);
+        let fake = wrong_then_right(&report);
+
+        let _ = send_checked(&fake, &report);
+
+        assert_eq!(fake.writes.get(), 1);
+    }
+
+    // Spec: the firmware echoes each report (thekey.c raw_hid_receive).
+    // "A matching echo is returned."
+    #[test]
+    fn a_matching_echo_is_returned() {
+        let report = build_report(OP_SET, 0x01, 0x00);
+        let fake = FakeLink {
+            echoes: std::cell::RefCell::new(vec![report.to_vec()]),
             writes: std::cell::Cell::new(0),
         };
 
-        let echo = send_checked(&fake, &report, 3).unwrap();
-
-        assert_eq!(echo, report.to_vec());
-        assert_eq!(fake.writes.get(), 2);
+        assert_eq!(send_checked(&fake, &report), Ok(report.to_vec()));
     }
 
     // Spec: hidapi's macOS set_report treats byte 0 as the report ID

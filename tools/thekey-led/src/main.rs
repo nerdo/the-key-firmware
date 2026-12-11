@@ -77,7 +77,7 @@ fn run(cli: &Cli) -> Result<(), Failure> {
     // leading zero there. Linux hidraw sends the buffer as the report itself.
     let with_report_id = cfg!(any(target_os = "macos", target_os = "windows"));
     let writer = DeviceWriter { device, with_report_id };
-    let echo = send_checked(&writer, &report, 3).map_err(Failure::device)?;
+    let echo = send_checked(&writer, &report).map_err(Failure::device)?;
 
     if cli.echo {
         println!("{}", format_report(&echo));
