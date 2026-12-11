@@ -170,3 +170,18 @@ TEST_F(HostHold, ClearingKey1FromTheHostLeavesKey2Lit) {
 
     EXPECT_EQ(colour(THEKEY_LED_KEY2), "00FF00");
 }
+
+TEST_F(HostHold, ClearingKey3FromTheHostTurnsItsLightOff) {
+    TestDriver driver;
+    fake_ws2812_reset();
+    keyboard_post_init_user();
+
+    send_report(THEKEY_HOST_SET, 0x04, 0x00);
+    run_one_scan_loop();
+    idle_for(100);
+    send_report(THEKEY_HOST_CLEAR, 0x04, 0x00);
+    run_one_scan_loop();
+    idle_for(1000);
+
+    EXPECT_EQ(colour(THEKEY_LED_KEY3), "000000");
+}
