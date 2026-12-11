@@ -54,6 +54,11 @@ pub trait Writer {
     fn write_report(&self, report: &[u8]) -> Result<usize, String>;
 }
 
+// A writer that can also read the firmware's echo.
+pub trait Link: Writer {
+    fn read_report(&self, buffer: &mut [u8], timeout_ms: i32) -> Result<usize, String>;
+}
+
 pub fn build_report(opcode: u8, mask: u8, lock_mask: u8) -> [u8; REPORT_LEN] {
     let mut report = [0u8; REPORT_LEN];
     report[0] = opcode;
@@ -116,6 +121,24 @@ pub fn frame_report(report: &[u8], with_report_id: bool) -> Vec<u8> {
 
 pub fn format_report(report: &[u8]) -> String {
     report.iter().map(|byte| format!("{byte:02X}")).collect::<Vec<_>>().join(" ")
+}
+
+// The macOS host can echo a report it did not send, so the write is retried
+// until the echo matches the report.
+pub fn send_checked(link: &dyn Link, report: &[u8], attempts: u32) -> Result<Vec<u8>, String> {
+    let mut last = String::from("no echo");
+    for _ in 0..attempts {
+        link.write_report(report)?;
+        let mut echo = [0u8; REPORT_LEN];
+        match link.read_report(&mut echo, 500) {
+            Ok(length) if length == report.len() && &echo[..length] == report => {
+                return Ok(echo[..length].to_vec());
+            }
+            Ok(length) => last = format!("echoed {length} bytes, not the report"),
+            Err(error) => last = error,
+        }
+    }
+    Err(format!("the firmware did not echo the report: {last}"))
 }
 
 pub fn send(writer: &dyn Writer, report: &[u8]) -> Result<(), String> {
@@ -216,6 +239,47 @@ mod tests {
     fn release_all_builds_a_clear_all_report() {
         let cli = Cli::parse_from(["thekey-led", "release", "all"]);
         assert_eq!(&command_report(&cli).unwrap()[..3], &[2, 7, 0]);
+    }
+
+    #[derive(Default)]
+    struct FakeLink {
+        echoes: std::cell::RefCell<Vec<Vec<u8>>>,
+        writes: std::cell::Cell<usize>,
+    }
+
+    impl Writer for FakeLink {
+        fn write_report(&self, _report: &[u8]) -> Result<usize, String> {
+            self.writes.set(self.writes.get() + 1);
+            Ok(REPORT_LEN)
+        }
+    }
+
+    impl Link for FakeLink {
+        fn read_report(&self, buffer: &mut [u8], _timeout_ms: i32) -> Result<usize, String> {
+            let echo = self.echoes.borrow_mut().remove(0);
+            let length = echo.len();
+            buffer[..length].copy_from_slice(&echo);
+            Ok(length)
+        }
+    }
+
+    // Spec: the macOS host can echo a report it did not send (the system's LED
+    // report, observed 2026-12-11). "A mismatched echo is retried until the
+    // report comes back."
+    #[test]
+    fn a_mismatched_echo_is_retried_until_the_report_comes_back() {
+        let report = build_report(OP_SET, 0x01, 0x00);
+        let mut wrong = vec![1u8, 0, 9];
+        wrong.resize(REPORT_LEN, 0);
+        let fake = FakeLink {
+            echoes: std::cell::RefCell::new(vec![wrong, report.to_vec()]),
+            writes: std::cell::Cell::new(0),
+        };
+
+        let echo = send_checked(&fake, &report, 3).unwrap();
+
+        assert_eq!(echo, report.to_vec());
+        assert_eq!(fake.writes.get(), 2);
     }
 
     // Spec: hidapi's macOS set_report treats byte 0 as the report ID
